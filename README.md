@@ -4,6 +4,8 @@
 
 Line Reader is a Chrome extension that **highlights one sentence at a time** on a webpage. Use **↑ / ↓** to move between sentences and figures. Line Reader saves your place so you can pick up where you left off when you reopen the page.
 
+![Line Reader highlights one sentence in a Korean sample article and dims the surrounding text.](docs/assets/line-reader-screenshot.png)
+
 ## Installation (developer mode)
 
 Line Reader requires Chrome 111 or later. Clone this repository or select **Code → Download ZIP** on GitHub and extract it. You can load the extension directly from the project folder without building it or installing dependencies.
