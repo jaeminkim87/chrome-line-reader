@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="listPageTitle">Line Reader</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="list.css">
+</head>
+<body>
+  <!-- 화면 문구는 i18n.js 에 있다: data-i18n="키" → 글자, data-i18n-attr="속성:키" → 속성 -->
+  <main class="wrap">
+    <header class="head">
+      <div class="title-row">
+        <img src="icons/icon32.png" width="24" height="24" alt="">
+        <h1 data-i18n="listHeading"></h1>
+        <span id="total" class="total"></span>
+      </div>
+      <p class="sub"><span data-i18n="listSubBefore"></span> <kbd id="shortcut">Alt+Shift+R</kbd> <span data-i18n="listSubAfter"></span></p>
+    </header>
+
+    <div id="off-banner" class="banner" hidden>
+      <span data-i18n="resumeOffBanner"></span>
+      <button id="enable-resume" class="banner-btn" type="button" data-i18n="turnOn"></button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" class="search" type="search" data-i18n-attr="placeholder:searchPlaceholder; aria-label:searchLabel" autocomplete="off" spellcheck="false">
+      <div class="chips" role="group" data-i18n-attr="aria-label:viewLabel">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true"><span data-i18n="filterAll"></span> <span class="n" data-count="all"></span></button>
+        <button class="chip" type="button" data-filter="reading" aria-pressed="false"><span data-i18n="filterReading"></span> <span class="n" data-count="reading"></span></button>
+        <button class="chip" type="button" data-filter="done" aria-pressed="false"><span data-i18n="filterDone"></span> <span class="n" data-count="done"></span></button>
+      </div>
+      <button id="clear" class="clear" type="button" data-i18n="clearAll"></button>
+    </div>
+
+    <ul id="list" class="list" data-i18n-attr="aria-label:listHeading"></ul>
+
+    <div id="empty" class="empty" hidden>
+      <p id="empty-title" class="empty-title"></p>
+      <p id="empty-body" class="empty-body"></p>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button id="undo" type="button" data-i18n="undo"></button>
+  </div>
+
+  <script src="settings.js"></script>
+  <script src="positions.js"></script>
+  <script src="i18n.js"></script>
+  <script src="list.js"></script>
+</body>
+</html>

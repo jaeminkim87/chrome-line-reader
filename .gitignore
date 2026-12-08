@@ -1,0 +1,14 @@
+# macOS metadata
+.DS_Store
+._*
+__MACOSX/
+
+# Local editor files
+.idea/
+.vscode/
+*.swp
+
+# Extension packages and signing keys
+/*.zip
+/*.crx
+*.pem

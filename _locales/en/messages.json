@@ -1,0 +1,10 @@
+{
+  "extDescription": {
+    "message": "Highlights the text on screen one sentence at a time. Use ↑/↓ to move to the previous or next sentence.",
+    "description": "Extension description shown in chrome://extensions and the Web Store."
+  },
+  "cmdToggle": {
+    "message": "Turn Line Reader on/off",
+    "description": "Keyboard shortcut name shown in chrome://extensions/shortcuts."
+  }
+}

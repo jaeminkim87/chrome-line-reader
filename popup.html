@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Line Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- 화면 문구는 i18n.js 에 있다: data-i18n="키" → 글자, data-i18n-attr="속성:키" → 속성 -->
+  <header class="top">
+    <img src="icons/icon32.png" width="20" height="20" alt="">
+    <h1>Line Reader</h1>
+    <span id="status" class="status" data-state="loading" data-i18n="statusLoading"></span>
+  </header>
+
+  <button id="toggle" class="toggle" type="button" data-state="loading" disabled data-i18n="toggleOn"></button>
+  <p id="unavailable" class="note" hidden data-i18n="unavailableNote"></p>
+  <p id="resume-note" class="note resume-note" hidden></p>
+
+  <section class="section" aria-labelledby="color-label">
+    <div class="section-head">
+      <h2 id="color-label" data-i18n="colorHeading"></h2>
+      <button id="reset" class="link" type="button" hidden data-i18n="reset"></button>
+    </div>
+
+    <div id="swatches" class="swatches" role="radiogroup" aria-labelledby="color-label"></div>
+
+    <div class="custom">
+      <input id="hue" class="hue" type="range" min="0" max="359" step="1" data-i18n-attr="aria-label:hueLabel">
+      <label class="hex">
+        <span class="hex-dot" aria-hidden="true"></span>
+        <input id="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" data-i18n-attr="aria-label:hexLabel">
+      </label>
+    </div>
+
+  </section>
+
+  <section class="section" aria-labelledby="pad-label">
+    <div class="section-head">
+      <h2 id="pad-label" data-i18n="padHeading"></h2>
+      <button id="pad-reset" class="link" type="button" hidden data-i18n="reset"></button>
+    </div>
+    <div class="slider-row">
+      <span id="pad-x-label" class="slider-label" data-i18n="padX"></span>
+      <input id="pad-x" class="range" type="range" min="0" max="12" step="1" aria-labelledby="pad-label pad-x-label">
+      <output id="pad-x-value" for="pad-x" class="slider-value">6px</output>
+    </div>
+    <div class="slider-row">
+      <span id="pad-y-label" class="slider-label" data-i18n="padY"></span>
+      <input id="pad-y" class="range" type="range" min="0" max="12" step="1" aria-labelledby="pad-label pad-y-label" aria-describedby="pad-desc">
+      <output id="pad-y-value" for="pad-y" class="slider-value">5px</output>
+    </div>
+    <p id="pad-desc" class="desc pad-desc" data-i18n="padDesc"></p>
+  </section>
+
+  <section class="section" aria-labelledby="dim-label">
+    <div class="section-head">
+      <h2 id="dim-label" data-i18n="dimHeading"></h2>
+      <label class="switch">
+        <input id="dim-enabled" type="checkbox" role="switch" aria-labelledby="dim-label">
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <div class="slider-row">
+      <span id="dim-color-label" class="slider-label" data-i18n="dimColor"></span>
+      <div id="dim-color" class="seg" role="radiogroup" aria-labelledby="dim-label dim-color-label">
+        <label data-i18n-attr="title:dimColorPageTitle">
+          <input type="radio" name="dim-color" value="page"><span data-i18n="dimColorPage"></span>
+        </label>
+        <label data-i18n-attr="title:dimColorBlackTitle">
+          <input type="radio" name="dim-color" value="black"><span data-i18n="dimColorBlack"></span>
+        </label>
+      </div>
+    </div>
+    <div class="slider-row">
+      <span id="dim-strength-label" class="slider-label" data-i18n="dimStrength"></span>
+      <input id="dim-strength" class="range" type="range" min="20" max="90" step="5" aria-labelledby="dim-label dim-strength-label">
+      <output id="dim-value" for="dim-strength" class="slider-value">60%</output>
+    </div>
+  </section>
+
+  <p class="preview" data-i18n-attr="aria-label:previewLabel">
+    <span class="ctx" data-i18n="previewBefore"></span>
+    <span class="preview-mark" data-i18n="previewMark"></span>
+    <span class="ctx" data-i18n="previewAfter"></span>
+  </p>
+
+  <section class="section" aria-labelledby="resume-label">
+    <div class="section-head">
+      <h2 id="resume-label" data-i18n="resumeHeading"></h2>
+      <label class="switch">
+        <input id="resume-enabled" type="checkbox" role="switch" aria-labelledby="resume-label" aria-describedby="resume-desc">
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <p id="resume-desc" class="desc" data-i18n="resumeDesc"></p>
+    <button id="open-list" class="list-btn" type="button">
+      <span data-i18n="openList"></span>
+      <span id="list-count" class="count">0</span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+  </section>
+
+  <footer class="foot">
+    <span><kbd id="shortcut">Alt+Shift+R</kbd> <span data-i18n="footToggle"></span></span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="footMove"></span> · <kbd>Esc</kbd> <span data-i18n="footExit"></span></span>
+    <a href="#" id="shortcuts-link" data-i18n="changeShortcut"></a>
+  </footer>
+
+  <script src="settings.js"></script>
+  <script src="positions.js"></script>
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "extDescription": {
+    "message": "현재 화면의 글을 한 문장씩 하이라이트하고 ↑/↓ 키로 이전·다음 문장을 읽습니다.",
+    "description": "확장 프로그램 설명 (chrome://extensions, 웹 스토어)"
+  },
+  "cmdToggle": {
+    "message": "Line Reader 켜기/끄기",
+    "description": "단축키 이름 (chrome://extensions/shortcuts)"
+  }
+}

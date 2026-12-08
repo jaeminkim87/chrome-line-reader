@@ -1,0 +1,103 @@
+/* 현재 읽는 문장. 색은 팝업 설정에서 바꾸며, content.js 가 변수 값을 주입한다.
+   글자색도 함께 지정해 다크 테마 사이트에서도 대비가 유지되도록 한다. */
+::highlight(line-reader-current) {
+  background-color: var(--line-reader-bg, #ffe066);
+  color: var(--line-reader-fg, #111111);
+}
+
+/* 하이라이트 여백. ::highlight 는 padding 을 지원하지 않으므로, 글자 상자 둘레만 같은 색으로 칠하는 막을 따로 깐다.
+   크기·clip-path(여백 테두리 모양)는 content.js 가 인라인으로 지정한다. */
+#__line-reader-pad {
+  all: initial;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  z-index: 2147483645 !important;
+  background: var(--line-reader-bg, #ffe066) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* 현재 문장 이외 부분을 흐리게 하는 막. 크기·배경색·clip-path 는 content.js 가 인라인으로 지정한다. */
+#__line-reader-dim {
+  all: initial;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  z-index: 2147483646 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  opacity: 1 !important;
+  transition: opacity 0.25s ease !important;
+}
+
+/* 현재 문장이 화면 밖에 있을 때(사용자가 직접 스크롤) 막을 숨긴다 */
+#__line-reader-dim.__lr-away {
+  opacity: 0 !important;
+}
+
+#__line-reader-hud {
+  all: initial;
+  position: fixed !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(33, 37, 41, 0.88) !important;
+  color: #f8f9fa !important;
+  font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+#__line-reader-hud .__lr-pos {
+  all: initial;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #f8f9fa !important;
+  font: inherit !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 현재 하이라이트 색을 보여 주는 점 */
+#__line-reader-hud .__lr-pos::before {
+  content: '' !important;
+  display: inline-block !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  background: var(--line-reader-bg, #ffe066) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+#__line-reader-hud .__lr-keys {
+  all: initial;
+  color: #adb5bd !important;
+  font: inherit !important;
+}
+
+#__line-reader-hud.__lr-flash {
+  background: rgba(201, 42, 42, 0.92) !important;
+}
+
+/* 안내 메시지 (이어 읽기 등) */
+#__line-reader-hud.__lr-info {
+  background: rgba(54, 79, 199, 0.94) !important;
+}
+
+#__line-reader-hud.__lr-info .__lr-keys {
+  color: #ffffff !important;
+}
