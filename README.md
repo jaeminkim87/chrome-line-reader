@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md)
 
-Line Reader is a Chrome extension that **highlights one sentence at a time** on a webpage. Use **↑ / ↓** to move between sentences and figures. Line Reader saves your place so you can pick up where you left off when you reopen the page.
+Line Reader is a Chrome extension that **highlights one sentence at a time** on a webpage. Use **↑ / ↓** to move between sentences, code blocks, and figures. Line Reader saves your place so you can pick up where you left off when you reopen the page.
 
 ![Line Reader highlights one sentence in a Korean sample article and dims the surrounding text.](docs/assets/line-reader-screenshot.png)
 
@@ -33,6 +33,7 @@ git clone git@github.com:jaeminkim87/chrome-line-reader.git
 - When you turn on reading mode, Line Reader highlights the **first visible sentence in the main content**, skipping site menus, sidebars, and fixed headers. If you selected text first, it starts at the selection.
 - Line Reader scrolls when the current sentence leaves the band **40–60% down the viewport**. It moves the sentence toward the top of the band when you press ↓ and toward the bottom when you press ↑. Near the start or end of the page, scroll limits can leave the sentence outside the band. Clicking a sentence keeps the page at its current scroll position.
 - If you scroll to another part of the page yourself, pressing ↑ or ↓ starts from the part now visible.
+- **Code blocks** in `<pre>` tags are one stop. Line Reader outlines the whole block while preserving its syntax colors. Click anywhere in the block to jump to it, then press ↑ or ↓ to move to the previous or next stop. You can scroll long blocks to read the rest.
 - **Figures** such as images, SVG diagrams, videos, and canvases are also stops when you press ↑ or ↓. Line Reader outlines the entire figure in the highlight color and leaves it clear while dimming the surroundings. You can click a figure to jump to it. Line Reader skips small visuals such as icons and emoji (a side shorter than 48 px or an area smaller than 96 × 96 px), figures in site headers or menus, and offscreen slides clipped by a slideshow. When you stop on a figure, Line Reader saves the preceding sentence as your place.
 - Text fields and editors keep control of the arrow keys while focused.
 - To change the keyboard shortcut, select **Change shortcut** at the bottom of the popup or open `chrome://extensions/shortcuts`.

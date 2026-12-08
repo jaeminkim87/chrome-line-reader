@@ -35,8 +35,8 @@ globalThis.LineReaderPositions = (() => {
 
   const isKey = (k) => typeof k === 'string' && k.startsWith(PREFIX);
 
-  function normalizeText(t) {
-    return String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+  function normalizeText(t, limit = MAX_TEXT) {
+    return String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, limit);
   }
 
   /** 끝까지 읽었으면 1 */

@@ -32,9 +32,10 @@
   // 그림: 문장 사이에 끼는 독립된 이동 단위로 넣는다 (안쪽의 글 — svg <text>, canvas 대체 내용 등 — 은 읽지 않음).
   const MEDIA_TAGS = new Set(['img', 'svg', 'video', 'canvas']);
   const MEDIA_SEL = [...MEDIA_TAGS].join(', ');
+  const FRAME_SEL = `${MEDIA_SEL}, pre`;
   const MEDIA_MIN_SIDE = 48; // 이보다 작은 그림(아이콘·이모지·작은 프로필 사진)은 건너뛴다 (px)
   const MEDIA_MIN_AREA = 96 * 96;
-  const MEDIA_FRAME_MIN = 3; // 그림 둘레 하이라이트 테두리의 최소 두께(px). 여백 설정이 0이어도 어디인지 보이게
+  const FRAME_MIN = 3; // 그림과 코드 블록의 최소 테두리 두께(px)
   const LAZY_ATTRS = ['data-src', 'data-lazy-src', 'data-original', 'data-srcset'];
   const MAIN_SEL = 'main, article, [role="main"]';
   const NAV_SEL =
@@ -55,7 +56,7 @@
   let active = false;
   let starting = null; // 켜는 중(저장된 위치를 읽는 동안)의 Promise
   // 문장 { sn, so, en, eo, text } — 시작/끝 텍스트 노드와 오프셋
-  // 그림 { el, sn: el, so: 0, en: el, eo, text: '' } — 문서 순서 비교(comparePoint)가 문장과 똑같이 되도록 sn/so 도 둔다
+  // 그림·코드 블록 { el, sn: el, so: 0, en: el, eo, text } — 문서 순서 비교에 같은 구조를 쓴다.
   let sentences = [];
   let idx = -1;
   let dirty = false;
@@ -72,7 +73,7 @@
   let fontTargets = new Set();
   let fontTargetsDirty = false;
   let currentRange = null;
-  let currentMedia = null; // 지금 이동 단위가 그림이면 그 요소 (이때 currentRange 는 null)
+  let currentFrame = null; // 그림이나 코드 블록은 Range 대신 요소 둘레를 강조한다.
 
   // 하이라이트 여백 · 주변 흐리게 (문서 크기 막 두 장)
   let padEl = null;
@@ -295,7 +296,7 @@
 
   function renderOverlay() {
     if (!dimEl) return;
-    const lines = currentMedia ? mediaBoxes(currentMedia) : currentRange ? lineBoxes(currentRange) : [];
+    const lines = currentFrame ? frameBoxes(currentFrame) : currentRange ? lineBoxes(currentRange) : [];
     const dimOn = dimEnabled && lines.length > 0;
     setStyle(padEl, 'display', lines.length ? 'block' : 'none');
     setStyle(dimEl, 'display', dimOn ? 'block' : 'none');
@@ -326,8 +327,8 @@
       return `M${x} ${y}H${round(r - origin.left)}V${round(b - origin.top)}H${x}Z`;
     };
 
-    // 그림은 부모 기준으로 본다: 그림 위에 얹힌 재생 버튼·캡션 등을 '가림막'으로 오인하지 않게
-    const anchor = currentMedia ? currentMedia.parentElement : nodeElement(currentRange.commonAncestorContainer);
+    // 요소의 부모를 기준으로 삼아 재생 버튼이나 코드 복사 버튼을 가림막으로 오인하지 않는다.
+    const anchor = currentFrame ? currentFrame.parentElement : nodeElement(currentRange.commonAncestorContainer);
     let ring = '';
     let holes = '';
     for (const l of lines) {
@@ -444,13 +445,12 @@
     return lines;
   }
 
-  // 그림은 상자 하나: 보이는 영역 둘레에 여백(최소 MEDIA_FRAME_MIN)만큼 하이라이트 색 테두리를 두르고,
-  // 그 바깥 사각형을 흐리게 막에서 뚫는다. 그림 위는 칠하지 않는다 (slabs = 그림 영역).
-  function mediaBoxes(el) {
-    const r = mediaRect(el);
+  // 그림과 코드 블록의 보이는 영역 둘레에 테두리를 두르고, 흐리게 막에서 그 영역을 뚫는다.
+  function frameBoxes(el) {
+    const r = frameRect(el);
     if (!r) return [];
-    const fx = Math.max(MEDIA_FRAME_MIN, padX);
-    const fy = Math.max(MEDIA_FRAME_MIN, padY);
+    const fx = Math.max(FRAME_MIN, padX);
+    const fy = Math.max(FRAME_MIN, padY);
     return [
       {
         left: r.left - fx,
@@ -535,7 +535,7 @@
 
   // 같은 블록(문단, 제목, li, td …)에 속한 연속 텍스트 노드를 하나의 chunk로 묶는다.
   // 블록 경계와 <br>에서 chunk를 끊어 문장이 블록을 넘어 이어지지 않게 한다.
-  // 그림은 그 자리에서 chunk를 끊고 { media } chunk 로 끼워 넣는다 → 문서 순서대로 문장과 섞인다.
+  // 그림과 <pre>는 하위 노드를 문장으로 나누지 않고 요소 하나를 읽기 단위로 넣는다.
   function collectChunks({ skipAriaHidden }) {
     const root = document.body || document.documentElement;
     const visCache = new Map();
@@ -562,7 +562,7 @@
         ) {
           return NodeFilter.FILTER_REJECT;
         }
-        if (MEDIA_TAGS.has(node.localName)) return NodeFilter.FILTER_ACCEPT;
+        if (MEDIA_TAGS.has(node.localName) || node.localName === 'pre') return NodeFilter.FILTER_ACCEPT;
         if (SKIP_TAGS.has(node.localName)) return NodeFilter.FILTER_REJECT;
         return node.localName === 'br' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
       },
@@ -570,14 +570,16 @@
 
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (n.nodeType === Node.ELEMENT_NODE) {
-        if (MEDIA_TAGS.has(n.localName)) {
-          // 그림 안쪽은 읽지 않는다: 마지막 자손으로 건너뛰면 다음 nextNode() 가 그림 다음 노드로 간다.
+        if (n.localName !== 'br') {
+          // 마지막 자손으로 건너뛰면 다음 nextNode()는 그림이나 코드 블록 다음으로 간다.
           let last = n;
           while (last.lastChild) last = last.lastChild;
           walker.currentNode = last;
-          if (isMediaCandidate(n)) {
+          const isPre = n.localName === 'pre';
+          const text = isPre && isVisible(n, visCache) ? n.innerText.trim() : '';
+          if (isPre ? text : isMediaCandidate(n)) {
             flush();
-            chunks.push({ media: n });
+            chunks.push({ el: n, text });
           }
           continue;
         }
@@ -655,9 +657,9 @@
     const out = [];
     const isSpace = (ch) => /\s/.test(ch);
     for (const chunk of chunks) {
-      if (chunk.media) {
-        const el = chunk.media;
-        out.push({ el, sn: el, so: 0, en: el, eo: el.childNodes.length, text: '' });
+      if (chunk.el) {
+        const { el, text } = chunk;
+        out.push({ el, sn: el, so: 0, en: el, eo: el.childNodes.length, text });
         continue;
       }
       const { text } = chunk;
@@ -702,7 +704,8 @@
     }
   }
 
-  const isMedia = (s) => !!s.el;
+  const isCodeBlock = (s) => s.el?.localName === 'pre';
+  const isMedia = (s) => !!s.el && !isCodeBlock(s);
 
   function isLargeMedia(r) {
     return Math.min(r.width, r.height) >= MEDIA_MIN_SIDE && r.width * r.height >= MEDIA_MIN_AREA;
@@ -720,12 +723,18 @@
     return isLargeMedia(el.getBoundingClientRect()) || isPendingImage(el);
   }
 
-  // 그림의 화면 영역. overflow:hidden/clip 조상(슬라이드 쇼 등)에 잘린 부분은 뺀다.
-  // 아이콘 크기이거나 다 가려졌으면 null. (overflow:auto/scroll 은 스크롤해서 보여 줄 수 있으므로 자르지 않는다)
-  function mediaRect(el) {
+  // 요소의 화면 영역에서 overflow:hidden/clip 조상에 잘린 부분을 뺀다.
+  // overflow:auto/scroll은 스크롤해서 읽을 수 있으므로 그대로 둔다.
+  function frameRect(el) {
     if (!el.isConnected) return null;
-    const r = el.getBoundingClientRect();
-    if (!isLargeMedia(r)) return null;
+    const isPre = el.localName === 'pre';
+    let r = el.getBoundingClientRect();
+    if (isPre && (!r.width || !r.height)) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      r = range.getBoundingClientRect();
+    }
+    if (!isPre && !isLargeMedia(r)) return null;
     let { left, top, right, bottom } = r;
     for (let e = el.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
@@ -742,11 +751,12 @@
         bottom = Math.min(bottom, c.bottom);
       }
     }
-    return right - left >= 8 && bottom - top >= 8 ? new DOMRect(left, top, right - left, bottom - top) : null;
+    const minSide = isPre ? 1 : 8;
+    return right - left >= minSide && bottom - top >= minSide ? new DOMRect(left, top, right - left, bottom - top) : null;
   }
 
   function rectOf(s) {
-    if (isMedia(s)) return mediaRect(s.el);
+    if (s.el) return frameRect(s.el);
     if (!s.sn.isConnected || !s.en.isConnected) return null;
     const r = makeRange(s);
     if (!r) return null;
@@ -848,7 +858,7 @@
         if (partial < 0) partial = i;
         continue;
       }
-      const el = sentences[i].sn.parentElement;
+      const el = sentences[i].el ?? sentences[i].sn.parentElement;
       if (isPageChrome(el)) {
         if (chromeIdx < 0) chromeIdx = i;
         continue;
@@ -866,18 +876,18 @@
   /** @param {boolean} scroll 문장을 읽는 구간(화면 40%~60%)으로 스크롤할지 */
   function show(scroll) {
     const s = sentences[idx];
-    const media = s && isMedia(s) && s.el.isConnected ? s.el : null;
-    const range = s && !isMedia(s) ? makeRange(s) : null;
+    const frame = s?.el?.isConnected ? s.el : null;
+    const range = s && !s.el ? makeRange(s) : null;
     ensureColorSheet(); // 페이지가 adoptedStyleSheets 를 덮어썼다면 다시 붙인다
     ensureReadingFontSheet();
     highlight.clear();
     if (range) highlight.add(range);
     currentRange = range;
-    currentMedia = media; // 그림은 ::highlight 대신 여백 막이 둘레에 테두리를 그린다
+    currentFrame = frame;
     updateHud();
     if (scroll) {
       if (range) scrollToRect(range.getBoundingClientRect(), range.startContainer.parentElement);
-      else if (media) scrollToRect(mediaRect(media) ?? media.getBoundingClientRect(), media.parentElement);
+      else if (frame) scrollToRect(frameRect(frame) ?? frame.getBoundingClientRect(), frame.parentElement);
     }
     renderOverlay(); // 같은 프레임에 여백·구멍도 옮긴다 (막은 문서 좌표라 이후 smooth scroll 중에도 정렬 유지)
   }
@@ -1044,15 +1054,15 @@
     e.stopImmediatePropagation();
   }
 
-  // 글(또는 그림)을 클릭하면 거기서부터 읽는다. (드래그 선택 중이면 무시)
+  // 글·그림·코드 블록을 클릭하면 거기서부터 읽는다. (드래그 선택 중이면 무시)
   function onClick(e) {
     if (e.button !== 0 || !getSelection()?.isCollapsed) return;
     if (e.target instanceof Element && e.target.closest(`#${HUD_ID}`)) return;
     let i = -1;
-    const media = e.target instanceof Element ? e.target.closest(MEDIA_SEL) : null;
-    if (media) {
+    const frame = e.target instanceof Element ? e.target.closest(FRAME_SEL) : null;
+    if (frame) {
       if (dirty) refresh();
-      i = sentences.findIndex((s) => isMedia(s) && s.el.contains(media));
+      i = sentences.findIndex((s) => s.el?.contains(frame));
     }
     if (i < 0) {
       const pos = caretAt(e.clientX, e.clientY);
@@ -1159,7 +1169,7 @@
     const nearest = (match) => {
       let best = -1;
       for (let i = 0; i < texts.length; i++) {
-        if (match(texts[i]) && (best < 0 || Math.abs(i - target) < Math.abs(best - target))) best = i;
+        if (match(texts[i], sentences[i]) && (best < 0 || Math.abs(i - target) < Math.abs(best - target))) best = i;
       }
       return best;
     };
@@ -1168,6 +1178,10 @@
     if (i < 0 && want.length >= 20) {
       const head = want.slice(0, 40);
       i = nearest((t) => t.startsWith(head));
+    }
+    if (i < 0) {
+      // 예전 버전에서 코드 블록의 중간 줄을 저장한 경우 해당 블록을 찾는다.
+      i = nearest((_, s) => isCodeBlock(s) && Positions.normalizeText(s.text, Infinity).includes(want));
     }
     return i >= 0 && rectOf(sentences[i]) ? i : -1;
   }
@@ -1245,7 +1259,7 @@
     CSS.highlights.delete(HIGHLIGHT_NAME);
     highlight = null;
     currentRange = null;
-    currentMedia = null;
+    currentFrame = null;
     removeColorSheet();
     clearReadingFont();
     teardownOverlay();
