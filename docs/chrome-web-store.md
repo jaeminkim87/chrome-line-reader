@@ -2,7 +2,7 @@
 
 Line Reader를 Chrome 웹 스토어에 올리는 절차와, 대시보드에 그대로 붙여 넣을 문구를 정리한 문서입니다.
 
-> 기준: 2026-12, Line Reader 0.6.0. 스토어 요구사항과 등록비는 바뀔 수 있으니 제출할 때 대시보드 안내를 우선하세요.
+> 이 가이드는 2026년 12월 기준이며, 패키지 버전은 Line Reader 0.7.0입니다. 스토어 요구사항과 등록비는 바뀔 수 있으니 제출할 때 대시보드 안내를 우선하세요.
 
 ## 1. 준비 상태
 
@@ -35,7 +35,7 @@ zip -r "line-reader-$VERSION.zip" . -x "test/*" "docs/*" "README.md" "README.ko.
 unzip -l "line-reader-$VERSION.zip"   # manifest.json 이 맨 위에 있는지 확인
 ```
 
-- 업로드할 때마다 `manifest.json`의 `version`이 이전에 올린 것보다 커야 합니다.
+- 업로드할 때마다 `manifest.json`의 `version`이 이전에 올린 것보다 커야 합니다. [저장소 버전 규칙](../AGENTS.md#extension-versioning)
 - 올리기 전에 `chrome://extensions` → **압축해제된 확장 프로그램 로드**로 한 번 더 동작을 확인합니다.
 
 ## 4. 대시보드 입력
