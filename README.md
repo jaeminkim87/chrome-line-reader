@@ -29,6 +29,7 @@ git clone git@github.com:jaeminkim87/chrome-line-reader.git
 | Jump to a sentence | Click it |
 | Turn off reading mode | `Esc` |
 
+- The popup shows whether Line Reader is on in the current tab. Switching away and back keeps the highlighted sentence. Turn Line Reader on separately in each tab you want to read. Reloading the page or loading a new page in the same tab starts with reading mode off.
 - When you turn on reading mode, Line Reader highlights the **first visible sentence in the main content**, skipping site menus, sidebars, and fixed headers. If you selected text first, it starts at the selection.
 - Line Reader scrolls when the current sentence leaves the band **40–60% down the viewport**. It moves the sentence toward the top of the band when you press ↓ and toward the bottom when you press ↑. Near the start or end of the page, scroll limits can leave the sentence outside the band. Clicking a sentence keeps the page at its current scroll position.
 - If you scroll to another part of the page yourself, pressing ↑ or ↓ starts from the part now visible.
@@ -67,7 +68,7 @@ Your selection is saved for the next time you turn on reading mode. To restore t
 - **Highlight color** offers six presets (yellow, green, sky blue, pink, orange, and purple), a hue slider, and a hex color field (`#rrggbb`). Line Reader uses whichever text color, black or white, gives better contrast.
 - **Highlight padding** controls the space between the text and its highlight from 0 to 12 px. The default is 6 px on each side and 5 px above and below. Padding shrinks when lines or adjacent text leave too little room.
 - **Dim surroundings** softens the rest of the page, including text, images, and menus, by using the page background color. Select **Black** to darken the surroundings instead. Dimming is on at 60% by default and can be set from 20% to 90%. It pauses if you scroll the current sentence out of view.
-- Changes apply immediately to tabs with reading mode on and are saved in `chrome.storage.local`.
+- Settings are shared across tabs and saved in `chrome.storage.local`. Changes apply immediately to tabs with reading mode on and take effect in other tabs when you turn Line Reader on there.
 
 ## Privacy and permissions
 

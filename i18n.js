@@ -5,14 +5,15 @@ globalThis.LineReaderI18n = (() => {
   const MESSAGES = {
     ko: {
       // 팝업
-      statusOn: '켜짐',
-      statusOff: '꺼짐',
-      statusUnavailable: '사용 불가',
+      statusOn: '이 탭에서 켜짐',
+      statusOff: '이 탭에서 꺼짐',
+      statusUnavailable: '이 탭에서 사용 불가',
       statusLoading: '확인 중…',
       toggleOn: '이 탭에서 켜기',
       toggleOff: '이 탭에서 끄기',
       toggleResume: (pct) => `이어 읽기 · ${pct}%`,
       unavailableNote: '이 페이지(chrome://, 웹 스토어, PDF 등)에서는 사용할 수 없습니다.',
+      settingsScope: '설정은 모든 탭에서 공유되며, 리더를 켠 탭에 적용됩니다.',
       fontHeading: '본문 글꼴',
       fontSite: '사이트 기본',
       fontSans: '고딕체',
@@ -100,14 +101,15 @@ globalThis.LineReaderI18n = (() => {
     },
 
     en: {
-      statusOn: 'On',
-      statusOff: 'Off',
-      statusUnavailable: 'Unavailable',
+      statusOn: 'On in this tab',
+      statusOff: 'Off in this tab',
+      statusUnavailable: 'Unavailable in this tab',
       statusLoading: 'Checking…',
       toggleOn: 'Turn on for this tab',
       toggleOff: 'Turn off for this tab',
       toggleResume: (pct) => `Resume reading · ${pct}%`,
       unavailableNote: "Can't run on this page (chrome://, Web Store, PDFs, etc.).",
+      settingsScope: 'Settings are shared across tabs and apply wherever Line Reader is on.',
       fontHeading: 'Reading font',
       fontSite: 'Site default',
       fontSans: 'Sans serif',
