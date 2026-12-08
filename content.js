@@ -1,6 +1,6 @@
 // Line Reader — content script
 // 페이지의 보이는 글을 문장 단위로 나누고, 현재 문장을 CSS Custom Highlight API로 표시한다.
-// DOM을 감싸거나 수정하지 않으므로 페이지 레이아웃·스크립트에 영향을 주지 않는다.
+// 글꼴을 바꿀 때만 본문 요소를 표시해 사용자 스타일을 적용한다. 텍스트 노드는 감싸지 않는다.
 (() => {
   const VERSION = globalThis.chrome?.runtime?.getManifest?.().version ?? 'dev';
   const prev = globalThis.__lineReader;
@@ -42,6 +42,8 @@
   // 포커스가 여기에 있으면 화살표 키를 페이지에 양보한다.
   const ARROW_WIDGET_SEL =
     'input, textarea, select, video, audio, [contenteditable=""], [contenteditable="true"], [role="listbox"], [role="menu"], [role="menubar"], [role="slider"], [role="spinbutton"], [role="tree"], [role="grid"], [role="combobox"], [role="radiogroup"], [role="tablist"]';
+  const FONT_ATTR = 'data-line-reader-reading-font';
+  const FONT_EXCLUDED_SEL = `form, button, [role="button"], [contenteditable]:not([contenteditable="false"]), pre, code, kbd, samp, ${ARROW_WIDGET_SEL}`;
 
   // 내가 일으킨 smooth scroll이 끝나기 전에는 "사용자가 화면을 옮겼다"고 판단하지 않는다.
   const SCROLL_SETTLE_MS = 1200;
@@ -66,6 +68,9 @@
   let programmaticScrollUntil = 0;
   let pendingScroll = null; // { el, top }: 내가 시작한 smooth scroll 의 목표 위치
   let colorSheet = null;
+  let fontSheet = null;
+  let fontTargets = new Set();
+  let fontTargetsDirty = false;
   let currentRange = null;
   let currentMedia = null; // 지금 이동 단위가 그림이면 그 요소 (이때 currentRange 는 null)
 
@@ -118,10 +123,62 @@
     if (colorSheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== colorSheet);
   }
 
+  function applyReadingFont(preference) {
+    const family = Settings?.readingFontFamily(preference);
+    if (!family) {
+      clearReadingFont();
+    } else {
+      const first = !fontSheet;
+      fontSheet ??= new CSSStyleSheet();
+      fontSheet.replaceSync(`:root { --line-reader-reading-font: ${family}; }`);
+      ensureReadingFontSheet();
+      if (first) updateReadingFontTargets();
+    }
+    onLayoutChange();
+  }
+
+  function ensureReadingFontSheet() {
+    if (fontSheet && !document.adoptedStyleSheets.includes(fontSheet)) {
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, fontSheet];
+    }
+  }
+
+  function updateReadingFontTargets() {
+    fontTargetsDirty = false;
+    const next = new Set();
+    for (const { nodes } of collectChunks({ skipAriaHidden: true })) {
+      for (const node of nodes ?? []) {
+        if (/\S/.test(node.data)) next.add(node.parentElement);
+      }
+    }
+    for (const el of next) {
+      if (el === document.body || el === document.documentElement || el.closest(FONT_EXCLUDED_SEL) || isPageChrome(el)) {
+        next.delete(el);
+      }
+    }
+    for (const el of fontTargets) {
+      if (!next.has(el)) el.removeAttribute(FONT_ATTR);
+    }
+    for (const el of next) {
+      if (!fontTargets.has(el)) el.setAttribute(FONT_ATTR, '');
+    }
+    fontTargets = next;
+  }
+
+  function clearReadingFont() {
+    if (!fontSheet) return;
+    for (const el of fontTargets) el.removeAttribute(FONT_ATTR);
+    fontTargets.clear();
+    fontTargetsDirty = false;
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== fontSheet);
+    fontSheet = null;
+  }
+
   // 팝업에서 설정을 바꾸면 켜져 있는 탭에도 바로 반영한다.
   function onStorageChanged(changes, area) {
     if (area !== 'local') return;
     if (changes.highlightColor) applyColors(changes.highlightColor.newValue);
+    if (changes.readingFont) applyReadingFont(changes.readingFont.newValue);
     if (changes.highlightPadX || changes.highlightPadY) {
       applyPadSettings({
         highlightPadX: changes.highlightPadX ? changes.highlightPadX.newValue : padX,
@@ -230,6 +287,7 @@
     if (dimEl && !overlayRaf) {
       overlayRaf = requestAnimationFrame(() => {
         overlayRaf = 0;
+        if (fontTargetsDirty) updateReadingFontTargets();
         renderOverlay();
       });
     }
@@ -811,6 +869,7 @@
     const media = s && isMedia(s) && s.el.isConnected ? s.el : null;
     const range = s && !isMedia(s) ? makeRange(s) : null;
     ensureColorSheet(); // 페이지가 adoptedStyleSheets 를 덮어썼다면 다시 붙인다
+    ensureReadingFontSheet();
     highlight.clear();
     if (range) highlight.add(range);
     currentRange = range;
@@ -1023,20 +1082,16 @@
     const ours = (n) => (hud && hud.contains(n)) || n === dimEl || n === padEl;
     // 레이아웃이 바뀌었을 수 있으니 여백·흐리게 막의 크기·위치를 다음 프레임에 다시 잰다.
     if (records.some((r) => !ours(r.target))) onLayoutChange();
-    if (dirty) return;
+    if (dirty && (!fontSheet || fontTargetsDirty)) return;
     for (const r of records) {
       if (ours(r.target)) continue;
-      if (r.type === 'characterData') {
+      const changesText = (list) => Array.from(list).some((n) =>
+        !ours(n) && ((n.textContent && /\S/.test(n.textContent)) || hasMedia(n)),
+      );
+      if (r.type === 'characterData' || changesText(r.addedNodes) || changesText(r.removedNodes)) {
         dirty = true;
+        fontTargetsDirty = !!fontSheet;
         return;
-      }
-      for (const list of [r.addedNodes, r.removedNodes]) {
-        for (const n of list) {
-          if (!ours(n) && ((n.textContent && /\S/.test(n.textContent)) || hasMedia(n))) {
-            dirty = true;
-            return;
-          }
-        }
       }
     }
   }
@@ -1162,6 +1217,7 @@
 
     active = true;
     dirty = false;
+    applyReadingFont(settings?.readingFont);
     const start = pickStart(saved);
     idx = start.index;
     dimBg = detectBackground(sentences[idx]?.sn.parentElement ?? document.body);
@@ -1191,6 +1247,7 @@
     currentRange = null;
     currentMedia = null;
     removeColorSheet();
+    clearReadingFont();
     teardownOverlay();
     clearTimeout(hudTimer);
     hud?.remove();
@@ -1209,7 +1266,7 @@
   globalThis.__lineReader = {
     version: VERSION,
     /**
-     * @param {{highlightColor?: string, dimEnabled?: boolean, dimStrength?: number, dimColor?: 'page' | 'black', resumeEnabled?: boolean, highlightPadX?: number, highlightPadY?: number}} [settings]
+     * @param {{highlightColor?: string, dimEnabled?: boolean, dimStrength?: number, dimColor?: 'page' | 'black', resumeEnabled?: boolean, highlightPadX?: number, highlightPadY?: number, readingFont?: {mode: string, name: string}}} [settings]
      * @returns {Promise<boolean> | boolean} 켜졌으면 true (켤 때는 저장된 위치를 읽느라 Promise)
      */
     toggle(settings) {

@@ -17,6 +17,24 @@
   <p id="unavailable" class="note" hidden data-i18n="unavailableNote"></p>
   <p id="resume-note" class="note resume-note" hidden></p>
 
+  <section class="section" aria-labelledby="font-label">
+    <div class="font-row">
+      <label id="font-label" for="reading-font" data-i18n="fontHeading"></label>
+      <select id="reading-font" class="font-control" disabled>
+        <option value="site" data-i18n="fontSite"></option>
+        <option value="sans" data-i18n="fontSans"></option>
+        <option value="serif" data-i18n="fontSerif"></option>
+        <option value="mono" data-i18n="fontMono"></option>
+        <option value="custom" data-i18n="fontCustom"></option>
+      </select>
+    </div>
+    <div id="custom-font" class="custom-font" hidden>
+      <input id="font-name" class="font-control" type="text" spellcheck="false" autocomplete="off"
+        aria-describedby="font-help" data-i18n-attr="aria-label:fontName; placeholder:fontPlaceholder">
+      <p id="font-help" class="desc" data-i18n="fontHelp"></p>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="color-label">
     <div class="section-head">
       <h2 id="color-label" data-i18n="colorHeading"></h2>

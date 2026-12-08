@@ -27,7 +27,7 @@ Line Reader(이하 "확장 프로그램")는 웹페이지의 글을 한 문장�
 팝업에서 **이어 읽기**를 끄면 새 위치를 저장하지 않습니다.
 
 **3. 설정**
-하이라이트 색상, 하이라이트 여백, 주변 흐리게 사용 여부와 강도, 이어 읽기 사용 여부를 저장합니다.
+본문 글꼴 선택과 직접 입력한 글꼴 이름, 하이라이트 색상과 여백, 주변 흐리게 사용 여부와 강도, 이어 읽기 사용 여부를 저장합니다.
 
 ## 저장 위치와 보관 기간
 
@@ -79,7 +79,7 @@ When the user moves between sentences, the Extension saves the following so read
 Turning off **Resume reading** in the popup stops new positions from being saved.
 
 **3. Settings**
-Highlight color, highlight padding, dim-surroundings on/off and strength, and whether resume reading is enabled.
+Reading font choice and any custom font name, highlight color and padding, dim-surroundings on/off and strength, and whether resume reading is enabled.
 
 ## Storage and retention
 

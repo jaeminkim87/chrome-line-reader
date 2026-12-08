@@ -8,12 +8,15 @@ globalThis.LineReaderSettings = (() => {
     resumeEnabled: true, // 읽던 위치 자동 저장 + 켤 때 그 위치부터 시작
     highlightPadX: 6, // 하이라이트 좌우 여백(px). 같은 줄 앞뒤 글자를 덮지 않도록 자동으로 줄어든다.
     highlightPadY: 5, // 하이라이트 위아래 여백(px). 줄 간격이 좁으면 이웃 줄을 덮지 않도록 자동으로 줄어든다.
+    readingFont: Object.freeze({ mode: 'site', name: '' }),
   });
   const DIM_MIN = 0.2;
   const DIM_MAX = 0.9;
   const PAD_MIN = 0;
   const PAD_MAX = 12;
   const DIM_COLORS = Object.freeze(['page', 'black']);
+  const FONT_FAMILIES = Object.freeze({ sans: 'sans-serif', serif: 'serif', mono: 'monospace' });
+  const FONT_NAME_MAX = 100;
 
   // nameKey: 색 이름 문구 키 (i18n.js)
   const PRESETS = Object.freeze([
@@ -60,6 +63,21 @@ globalThis.LineReaderSettings = (() => {
     return Number.isFinite(n) ? Math.min(PAD_MAX, Math.max(PAD_MIN, n)) : fallback;
   }
 
+  function normalizeReadingFont(raw) {
+    const mode = typeof raw?.mode === 'string' ? raw.mode : DEFAULTS.readingFont.mode;
+    const name = typeof raw?.name === 'string' ? raw.name.trim().slice(0, FONT_NAME_MAX) : '';
+    return {
+      mode: mode === 'custom' || Object.hasOwn(FONT_FAMILIES, mode) ? mode : DEFAULTS.readingFont.mode,
+      name: /[\u0000-\u001f\u007f]/.test(name) ? '' : name,
+    };
+  }
+
+  function readingFontFamily(raw) {
+    const { mode, name } = normalizeReadingFont(raw);
+    if (mode === 'custom' && name) return `"${name.replace(/[\\"]/g, '\\$&')}", sans-serif`;
+    return FONT_FAMILIES[mode] ?? '';
+  }
+
   // 위아래 여백의 상한: 줄 간격(lineHeight)에서 글자 상자 높이(contentHeight)를 뺀 틈 - 1px.
   // 이웃 줄의 글자 상자를 덮지 않게 한다. line-height: normal(NaN)이면 틈이 거의 없으므로 1px.
   function maxPadY(lineHeight, contentHeight) {
@@ -76,6 +94,7 @@ globalThis.LineReaderSettings = (() => {
       resumeEnabled: typeof raw.resumeEnabled === 'boolean' ? raw.resumeEnabled : DEFAULTS.resumeEnabled,
       highlightPadX: normalizePad(raw.highlightPadX, DEFAULTS.highlightPadX),
       highlightPadY: normalizePad(raw.highlightPadY, DEFAULTS.highlightPadY),
+      readingFont: normalizeReadingFont(raw.readingFont),
     };
   }
 
@@ -88,7 +107,8 @@ globalThis.LineReaderSettings = (() => {
   }
 
   return Object.freeze({
-    DEFAULTS, PRESETS, DIM_MIN, DIM_MAX, DIM_COLORS, PAD_MIN, PAD_MAX,
+    DEFAULTS, PRESETS, DIM_MIN, DIM_MAX, DIM_COLORS, PAD_MIN, PAD_MAX, FONT_NAME_MAX,
     normalizeColor, normalizeDimStrength, normalizeDimColor, normalizePad, maxPadY, normalize, textColorFor, load, save,
+    normalizeReadingFont, readingFontFamily,
   });
 })();

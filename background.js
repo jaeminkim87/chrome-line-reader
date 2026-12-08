@@ -88,6 +88,7 @@ async function toggleReader(tabId) {
 
     if (!loaded) {
       await chrome.scripting.insertCSS({ target, files: ['content.css'] });
+      await chrome.scripting.insertCSS({ target, files: ['reading-font.css'], origin: 'USER' });
       await chrome.scripting.executeScript({ target, files: ['settings.js', 'positions.js', 'i18n.js', 'content.js'] });
     }
 

@@ -1,0 +1,4 @@
+/* 사용자 스타일로 주입해 사이트의 인라인 !important 글꼴도 덮어쓴다. */
+[data-line-reader-reading-font] {
+  font-family: var(--line-reader-reading-font) !important;
+}

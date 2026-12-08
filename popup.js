@@ -28,6 +28,9 @@ async function main() {
   ]);
 
   setColor(settings.highlightColor, { save: false });
+  renderReadingFont(settings.readingFont);
+  $('font-name').maxLength = S.FONT_NAME_MAX;
+  $('reading-font').disabled = false;
   setPad(settings, { save: false });
   setDim(settings, { save: false });
   setResume(settings.resumeEnabled, { save: false });
@@ -100,6 +103,12 @@ function renderSwatches() {
 function bindControls() {
   $('toggle').addEventListener('click', onToggle);
   $('reset').addEventListener('click', () => setColor(S.DEFAULTS.highlightColor));
+  $('reading-font').addEventListener('change', () => {
+    const font = saveReadingFont();
+    renderReadingFont(font);
+    if (font.mode === 'custom') $('font-name').focus();
+  });
+  $('font-name').addEventListener('input', () => previewReadingFont(saveReadingFont()));
 
   // 색조 슬라이더: 하이라이트에 어울리는 밝은 색(채도 100%, 명도 75%)을 만든다.
   $('hue').addEventListener('input', (e) => setColor(hslToHex(Number(e.target.value), 100, 75), { fromHue: true }));
@@ -137,6 +146,24 @@ function bindControls() {
     e.preventDefault();
     chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
   });
+}
+
+function renderReadingFont(font) {
+  $('reading-font').value = font.mode;
+  $('custom-font').hidden = font.mode !== 'custom';
+  $('font-name').value = font.name;
+  previewReadingFont(font);
+}
+
+function previewReadingFont(font) {
+  document.querySelector('.preview').style.setProperty('--preview-font', S.readingFontFamily(font));
+  renderPreviewPad();
+}
+
+function saveReadingFont() {
+  const font = S.normalizeReadingFont({ mode: $('reading-font').value, name: $('font-name').value });
+  S.save({ readingFont: font });
+  return font;
 }
 
 function setColor(color, { save = true, fromHue = false, fromHex = false } = {}) {

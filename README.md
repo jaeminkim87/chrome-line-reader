@@ -1,99 +1,104 @@
 # Line Reader
 
-Line Reader는 웹페이지의 글을 **한 문장씩 강조**하고 **↑ / ↓** 키로 문장과 그림 사이를 이동할 수 있게 해 주는 Chrome 확장 프로그램입니다. 읽던 위치가 저장되어 페이지를 다시 열었을 때 이어 읽을 수 있습니다.
+[한국어](README.ko.md)
 
-## 설치 (개발자 모드)
+Line Reader is a Chrome extension that **highlights one sentence at a time** on a webpage. Use **↑ / ↓** to move between sentences and figures. Line Reader saves your place so you can pick up where you left off when you reopen the page.
 
-Chrome 111 이상이 필요합니다. 저장소를 복제하거나 GitHub에서 **Code → Download ZIP**으로 내려받아 압축을 풉니다. 별도 빌드나 의존성 설치 없이 로드할 수 있습니다.
+## Installation (developer mode)
+
+Line Reader requires Chrome 111 or later. Clone this repository or select **Code → Download ZIP** on GitHub and extract it. You can load the extension directly from the project folder without building it or installing dependencies.
 
 ```sh
 git clone git@github.com:jaeminkim87/chrome-line-reader.git
 ```
 
-1. Chrome 주소창에서 `chrome://extensions`를 엽니다.
-2. 오른쪽 위 **개발자 모드**를 켭니다.
-3. **압축해제된 확장 프로그램을 로드합니다**를 누르고 `manifest.json`이 있는 프로젝트 폴더를 선택합니다.
-4. 읽을 웹페이지에서 툴바 아이콘을 눌러 **이 탭에서 켜기**를 선택하거나 `Alt+Shift+R`을 누릅니다.
+1. Open `chrome://extensions` in Chrome.
+2. Turn on **Developer mode** in the upper-right corner.
+3. Click **Load unpacked** and select the project folder containing `manifest.json`.
+4. Open a page you want to read. Click the toolbar icon and choose **Turn on for this tab**, or press `Alt+Shift+R`.
 
-## 사용법
+## How to use
 
-| 동작 | 키 |
+| Action | Control |
 | --- | --- |
-| 켜기 / 끄기 | `Alt+Shift+R` (Mac: `⌥⇧R`) 또는 툴바 아이콘 → 팝업의 **이 탭에서 켜기** |
-| 다음 문장 | `↓` |
-| 이전 문장 | `↑` |
-| 원하는 문장부터 읽기 | 해당 문장 클릭 |
-| 끄기 | `Esc` |
+| Toggle reading mode | `Alt+Shift+R` (`⌥⇧R` on Mac) or the toggle in the toolbar popup |
+| Next sentence | `↓` |
+| Previous sentence | `↑` |
+| Jump to a sentence | Click it |
+| Turn off reading mode | `Esc` |
 
-- 켜면 **지금 화면에 보이는 첫 본문 문장**(사이트 메뉴·사이드바·고정 헤더 제외)이 강조됩니다. 글을 드래그로 선택한 상태에서 켜면 그 위치부터 시작합니다.
-- 읽는 문장은 항상 화면 높이의 **40~60% 구간**에 오도록 자동으로 스크롤합니다. 문장마다 화면이 움직이지 않도록, 구간을 벗어날 때만 한 번에 옮깁니다(↓로 읽을 때는 구간 위쪽 40%로, ↑로 읽을 때는 구간 아래쪽 60%로). 문서 맨 위·아래처럼 더 스크롤할 수 없는 곳에서는 구간 밖에 있을 수 있습니다. 문장을 클릭해서 고를 때는 스크롤하지 않습니다.
-- 마우스로 다른 곳까지 스크롤한 뒤 ↑/↓ 를 누르면, 지금 보이는 화면에서 다시 시작합니다.
-- 본문의 **그림(이미지·SVG 도표·동영상·캔버스)도 ↑/↓ 이동 단위**입니다. 문장 사이에서 그림 차례가 오면 그림 전체를 하이라이트 색 테두리로 감싸고 흐리게 막에서 뚫어 그대로 보여 줍니다. 그림을 클릭해도 그 그림으로 옮겨 갑니다. 아이콘·이모지처럼 작은 그림(한 변 48px 미만 또는 96×96px 면적 미만), 사이트 헤더·메뉴의 그림, 슬라이드 쇼에서 잘려 안 보이는 그림은 건너뜁니다. 그림에서는 읽던 위치로 바로 앞 문장을 저장합니다.
-- 입력창·편집기 등에 포커스가 있을 때는 화살표 키를 페이지에 양보합니다.
-- 단축키는 `chrome://extensions/shortcuts` 에서 바꿀 수 있습니다 (팝업 하단 **단축키 변경**).
+- When you turn on reading mode, Line Reader highlights the **first visible sentence in the main content**, skipping site menus, sidebars, and fixed headers. If you selected text first, it starts at the selection.
+- Line Reader scrolls when the current sentence leaves the band **40–60% down the viewport**. It moves the sentence toward the top of the band when you press ↓ and toward the bottom when you press ↑. Near the start or end of the page, scroll limits can leave the sentence outside the band. Clicking a sentence keeps the page at its current scroll position.
+- If you scroll to another part of the page yourself, pressing ↑ or ↓ starts from the part now visible.
+- **Figures** such as images, SVG diagrams, videos, and canvases are also stops when you press ↑ or ↓. Line Reader outlines the entire figure in the highlight color and leaves it clear while dimming the surroundings. You can click a figure to jump to it. Line Reader skips small visuals such as icons and emoji (a side shorter than 48 px or an area smaller than 96 × 96 px), figures in site headers or menus, and offscreen slides clipped by a slideshow. When you stop on a figure, Line Reader saves the preceding sentence as your place.
+- Text fields and editors keep control of the arrow keys while focused.
+- To change the keyboard shortcut, select **Change shortcut** at the bottom of the popup or open `chrome://extensions/shortcuts`.
 
-## 이어 읽기
+## Resume reading
 
-- ↑/↓ 나 클릭으로 문장을 옮기면 **읽던 위치가 자동 저장**됩니다. 켰다 끄기만 한 페이지는 저장하지 않습니다.
-- 같은 페이지에서 다시 켜면 **저장된 문장부터** 시작합니다 (HUD에 `읽던 위치부터 이어 읽습니다 · 37%` 표시). 팝업 버튼도 `이어 읽기 · 37%` 로 바뀝니다.
-  - 글을 드래그로 선택한 채 켜면 선택한 곳이 우선합니다. 다른 문장을 클릭하거나, 스크롤한 뒤 ↑/↓ 를 누르면 그곳부터 읽습니다.
-  - 끝 문장까지 읽은 글은 처음 켤 때처럼 지금 화면에서 시작합니다.
-  - 새로고침하면 DOM이 바뀌므로 위치는 **문장 텍스트**로 다시 찾습니다. 같은 문장이 여러 번 나오면 저장 당시 위치에 가장 가까운 것을 고르고, 글이 바뀌어 찾지 못하면 지금 화면부터 읽습니다.
-- 주소에서 `utm_*`, `fbclid` 같은 추적 파라미터와 `#해시`(단, `#/…`, `#!…` 라우팅 해시는 유지)는 빼고 같은 글로 봅니다.
-- **읽던 글 목록** (팝업 → *읽던 글 목록*): 최근순 목록, 진행률, 저장한 문장, 검색(`/`), 전체·읽는 중·다 읽음 보기, 항목별/일괄 삭제와 되돌리기.
-  - 목록에서 글을 누르면 새 탭으로 열리고 툴바 아이콘에 **이어** 배지가 뜹니다. 그 탭에서 켜면 읽던 위치로 갑니다. (권한을 `activeTab` 으로 최소화했기 때문에 확장이 열린 탭에 스스로 들어가 켤 수는 없습니다.)
-- 최근 200개까지 보관하며, 팝업의 **이어 읽기** 스위치를 끄면 새 위치를 저장하지 않고 켤 때 이동하지도 않습니다 (이미 저장된 목록은 남습니다).
+- Line Reader **automatically saves your place** when you move with ↑ or ↓ or click a sentence. Simply turning reading mode on and off leaves the reading list unchanged.
+- Turning reading mode on again for the same page starts at the **saved sentence**. The status display shows a message such as `Resuming where you left off · 37%`, and the popup button shows `Resume reading · 37%`.
+  - An active text selection takes priority. You can also click a different sentence or scroll elsewhere and press ↑ or ↓ to read from that point.
+  - If you reached the last sentence, Line Reader starts from the visible part of the page next time.
+  - Line Reader matches the **saved sentence text** after a reload. If the same sentence appears multiple times, it picks the match closest to the original position. If the page changed and no match is available, it starts from the visible part of the page.
+- Line Reader treats URLs as the same page after removing tracking parameters such as `utm_*` and `fbclid` and ordinary URL fragments. It keeps routing fragments such as `#/…` and `#!…`.
+- Open **Reading list** from the popup to view recent pages, progress, and saved sentences. Press `/` to search, filter by **All**, **Reading**, or **Finished**, and delete individual entries or multiple entries with the option to undo.
+  - Selecting an entry opens the page in a new tab and shows a resume badge on the toolbar icon. Turn Line Reader on in that tab to resume. The `activeTab` permission gives the extension access when you activate it.
+- Line Reader keeps up to 200 recent entries. Turning off **Resume reading** stops saving and restoring positions. Existing entries stay in the list.
 
-## 설정 (툴바 아이콘 클릭)
+## Settings
 
-- **하이라이트 색상**: 기본 6색(노랑·연두·하늘·분홍·주황·보라) 중 선택하거나, 색조 슬라이더 / 색상 코드(`#rrggbb`)로 직접 지정
-- 글자색은 배경색에 맞춰 검정/흰색 중 대비가 큰 쪽으로 자동 선택됩니다.
-- **하이라이트 여백** (기본 좌우 6px · 위아래 5px): 강조 배경이 글자에서 떨어지는 거리를 0~12px로 조절합니다. 같은 줄의 앞뒤 글자나 위아래 줄을 덮지 않도록, 줄 간격이 좁거나 문장 사이에 공백이 없으면 자동으로 줄어듭니다.
-- **주변 흐리게** (기본 켜짐, 60%): 현재 문장을 뺀 나머지 화면(글·이미지·메뉴 모두)을 페이지 배경색 쪽으로 흐리게 합니다. 색을 **검정**으로 바꾸면 주변이 어둡게 덮입니다. 강도는 20~90%로 조절합니다. 마우스로 스크롤해서 현재 문장이 화면 밖으로 나가면 흐리게 효과는 잠시 사라집니다.
-- 바꾼 설정은 이미 켜져 있는 탭에도 즉시 반영되고, 브라우저에 저장됩니다 (`chrome.storage.local`).
+Open the toolbar popup to change these settings.
 
-## 개인정보 및 권한
+- **Reading font** offers the site default, sans serif, serif, and monospace. Select **Custom** to enter the name of a font installed on your device. Glyphs missing from that font use a sans-serif fallback. The selected font applies to content such as headings and paragraphs while reading mode is on. Turning reading mode off restores the site's font.
+- **Highlight color** offers six presets (yellow, green, sky blue, pink, orange, and purple), a hue slider, and a hex color field (`#rrggbb`). Line Reader uses whichever text color, black or white, gives better contrast.
+- **Highlight padding** controls the space between the text and its highlight from 0 to 12 px. The default is 6 px on each side and 5 px above and below. Padding shrinks when lines or adjacent text leave too little room.
+- **Dim surroundings** softens the rest of the page, including text, images, and menus, by using the page background color. Select **Black** to darken the surroundings instead. Dimming is on at 60% by default and can be set from 20% to 90%. It pauses if you scroll the current sentence out of view.
+- Changes apply immediately to tabs with reading mode on and are saved in `chrome.storage.local`.
 
-확장 프로그램은 사용자가 켠 탭에서만 페이지 내용을 읽습니다. `activeTab`과 `scripting`으로 해당 탭에서 읽기 기능을 실행하고, `storage`로 설정과 읽던 위치를 `chrome.storage.local`에 보관합니다. 저장한 정보는 브라우저에만 남습니다. [개인정보처리방침](docs/privacy-policy.md)
+## Privacy and permissions
 
-## 개발 중 동작 확인
+Line Reader reads a page only in a tab where you turn it on. It uses `activeTab` and `scripting` to run in that tab, and `storage` to keep settings and reading positions in `chrome.storage.local`. Saved information stays in your browser. [Privacy policy](docs/privacy-policy.md)
 
-확장 프로그램을 로드한 뒤 일반 웹페이지에서 `Alt+Shift+R`, `↑ / ↓`, `Esc`가 동작하는지 확인합니다. 문장을 이동한 뒤 페이지를 새로고침하고 확장을 다시 켜면 이어 읽기를 확인할 수 있습니다. 소스를 수정했다면 `chrome://extensions`에서 확장 프로그램을 새로고침하고 테스트할 웹페이지도 새로고침합니다.
+## Testing during development
 
-확장 프로그램 설치 없이 읽기 화면을 확인하려면 프로젝트 루트에서 로컬 서버를 실행합니다.
+Load the extension and verify that `Alt+Shift+R`, `↑ / ↓`, and `Esc` work on a regular webpage. To test resuming, move to another sentence, reload the page, and turn reading mode back on. After changing the source code, reload the extension at `chrome://extensions` and refresh the page you are testing.
+
+To try sentence highlighting and navigation without installing the extension, start a local server from the project root.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-`http://127.0.0.1:8000/test/demo.html`을 Chrome에서 열고 `Alt+Shift+R`을 누릅니다. 데모는 문장 강조와 이동을 확인할 때 사용합니다. 툴바 팝업과 읽던 글 목록은 확장 프로그램을 로드한 상태에서 확인합니다.
+Open `http://127.0.0.1:8000/test/demo.html` in Chrome and press `Alt+Shift+R`. Load the extension itself to test the toolbar popup and reading list.
 
-## 구조
+## Project structure
 
-| 파일 | 역할 |
+| File | Purpose |
 | --- | --- |
-| `manifest.json` | MV3 매니페스트. 권한은 `activeTab`, `scripting`, `storage` (클릭/단축키를 누른 탭에만 주입) |
-| `background.js` | 단축키·팝업 요청 → 콘텐츠 스크립트 주입 및 토글, 배지(ON / 이어) 관리, 목록에서 글 열기 |
-| `settings.js` | 설정 기본값·프리셋 색상·글자색 자동 대비 계산 (background·popup·content 공용) |
-| `positions.js` | 읽던 위치 저장소: URL 정규화, `pos:<URL>` 키 저장·조회·목록·삭제, 200개 초과분 정리 (popup·list·content 공용) |
-| `i18n.js` | 화면 문구 사전(한국어·영어). 브라우저 UI 언어가 한국어면 한국어, 그 외는 영어. HTML 은 `data-i18n`/`data-i18n-attr` 로 채움 (background·popup·list·content 공용) |
-| `_locales/` | manifest 문구(설명·단축키 이름) 번역. `default_locale` 은 `en` 이라 한국어 외 언어는 영어로 표시 |
-| `popup.html` / `popup.css` / `popup.js` | 설정 팝업 (켜기/끄기·이어 읽기, 하이라이트 색상·여백, 주변 흐리게, 이어 읽기 스위치) |
-| `list.html` / `list.css` / `list.js` | 읽던 글 목록 페이지 (검색·필터·삭제·되돌리기) |
-| `content.js` | 문장 인덱싱(`Intl.Segmenter`), 하이라이트(CSS Custom Highlight API), 키 처리, 스크롤, 색상 적용 |
-| `content.css` | 하이라이트 규칙(`var(--line-reader-bg/fg)`)과 하단 상태 표시(HUD) 스타일 |
-| `test/demo.html` | 확장 없이 로직을 확인하는 개발용 페이지 (로컬 서버로 열고 `Alt+Shift+R`) |
-| `docs/` | [Chrome 웹 스토어 제출 가이드](docs/chrome-web-store.md), [개인정보처리방침](docs/privacy-policy.md) (패키지에는 넣지 않음) |
+| `manifest.json` | Manifest V3 configuration and the `activeTab`, `scripting`, and `storage` permissions. Scripts run in the tab where you activate Line Reader. |
+| `background.js` | Handles shortcut and popup requests, injects and toggles the content script, updates toolbar badges, and opens entries from the reading list. |
+| `settings.js` | Shares defaults, color presets, and text contrast calculation across the background script, popup, and content script. |
+| `positions.js` | Normalizes URLs and stores, retrieves, lists, and removes entries under `pos:<URL>`. Keeps the 200 most recent entries. |
+| `i18n.js` | Provides Korean and English UI text through `data-i18n` and `data-i18n-attr`. Uses Korean when Chrome's UI language is Korean and English otherwise. |
+| `_locales/` | Translates the manifest description and shortcut name. The default locale is `en`. |
+| `popup.html` / `popup.css` / `popup.js` | Toolbar popup for toggling reading mode and configuring fonts, highlights, dimming, and resuming. |
+| `list.html` / `list.css` / `list.js` | Reading list with search, filters, deletion, and undo. |
+| `content.js` | Indexes sentences with `Intl.Segmenter`, highlights them with the CSS Custom Highlight API, and handles keyboard input, scrolling, and styles. |
+| `content.css` | Defines the highlight styles using `--line-reader-bg` and `--line-reader-fg` and styles the status display. |
+| `reading-font.css` | Applies the selected font to readable content while reading mode is on. |
+| `test/demo.html` | Local demo for testing sentence highlighting and navigation without the extension. |
+| `docs/` | Contains the [Chrome Web Store submission guide (Korean)](docs/chrome-web-store.md) and [privacy policy](docs/privacy-policy.md). The extension package excludes these documents. |
 
-CSS Custom Highlight API로 기존 본문 위에 문장 강조를 그리고, 색상 변수는 `document.adoptedStyleSheets`로 적용합니다. 여백과 주변 흐리게 효과는 별도 레이어로 표시합니다.
+Line Reader highlights existing page text with the CSS Custom Highlight API and applies the color variables through `document.adoptedStyleSheets`. Separate layers handle padding and dimming.
 
-`::highlight()` 는 `padding` 을 지원하지 않아 배경이 글자에 딱 붙으므로, 하이라이트 여백은 문서 크기의 막(`#__line-reader-pad`)에서 "여백을 준 줄 상자 − 글자 상자" 테두리만 하이라이트 색으로 칠해 만듭니다(글자 위는 덮지 않음). 여백은 같은 줄의 앞뒤 글자나 좁은 줄 간격의 이웃 줄을 덮지 않도록 자동으로 줄어들고, 고정 헤더 등에 가려진 줄에는 칠하지 않습니다.
+Because `::highlight()` has no padding, Line Reader uses a document-sized layer (`#__line-reader-pad`) to fill the space between each text box and its padded box. The layer keeps the text clear. Padding shrinks near neighboring text or tightly spaced lines. Lines obscured by a fixed header or similar element get no padding.
 
-주변 흐리게는 문서 전체 크기의 반투명 막(`#__line-reader-dim`, `pointer-events: none`)을 깔고 현재 문장의 줄 영역(여백 포함)만 `clip-path: path(evenodd, …)` 로 뚫는 방식입니다. 막이 문서 좌표에 있어서 창 스크롤 시 페이지와 함께 움직이므로, 스크롤 중에도 구멍이 문장에서 밀리지 않습니다. 내부 스크롤 영역·창 크기 변경·DOM 변경 시에는 다음 프레임에 다시 계산합니다.
+Dimming uses a translucent layer the size of the document (`#__line-reader-dim`, with `pointer-events: none`). It cuts out the current sentence's line boxes, including padding, with `clip-path: path(evenodd, …)`. The layer moves with the document as the window scrolls. Line Reader recalculates the cutout on the next frame after scrolling inside a container, resizing the window, or changing the DOM.
 
-## 알려진 제한
+## Known limitations
 
-- `chrome://` 페이지, Chrome 웹 스토어, PDF 뷰어에서는 동작하지 않습니다 (Chrome 정책).
-- iframe 내부와 Shadow DOM 안의 글은 아직 읽지 않습니다.
-- Google Docs처럼 캔버스로 글을 그리는 사이트는 지원하지 않습니다.
-- 문장 분리는 브라우저 내장 규칙을 따르므로 `Mr. Smith` 같은 약어에서 문장이 나뉠 수 있습니다.
+- Chrome restrictions prevent Line Reader from running on `chrome://` pages, in the Chrome Web Store, and in the PDF viewer.
+- Reading applies to the main document outside iframes and Shadow DOM.
+- Pages that draw text on a canvas, such as Google Docs, are unsupported.
+- Sentence boundaries follow Chrome's built-in rules. Abbreviations such as `Mr. Smith` can cause an unexpected split.

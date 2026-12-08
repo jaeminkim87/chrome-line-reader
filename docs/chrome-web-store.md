@@ -27,11 +27,11 @@ Line Reader를 Chrome 웹 스토어에 올리는 절차와, 대시보드에 그�
 
 ## 3. 패키징 (zip 만들기)
 
-프로젝트 폴더에서 실행합니다. 개발용 파일(`test/`, `docs/`, `README.md`, `CLAUDE.md`, 숨김 파일)은 빼고, `manifest.json`이 zip의 맨 위에 오게 합니다.
+프로젝트 폴더에서 실행합니다. 개발용 파일(`test/`, `docs/`, `README.md`, `README.ko.md`, `CLAUDE.md`, 숨김 파일)은 빼고, `manifest.json`이 zip의 맨 위에 오게 합니다.
 
 ```sh
 VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' manifest.json)
-zip -r "line-reader-$VERSION.zip" . -x "test/*" "docs/*" "README.md" "CLAUDE.md" ".*" "*/.*" "*.zip"
+zip -r "line-reader-$VERSION.zip" . -x "test/*" "docs/*" "README.md" "README.ko.md" "CLAUDE.md" ".*" "*/.*" "*.zip"
 unzip -l "line-reader-$VERSION.zip"   # manifest.json 이 맨 위에 있는지 확인
 ```
 
