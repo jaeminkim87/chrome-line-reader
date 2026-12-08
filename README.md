@@ -50,7 +50,16 @@ git clone git@github.com:jaeminkim87/chrome-line-reader.git
 
 Open the toolbar popup to change these settings.
 
-- **Reading font** offers the site default, sans serif, serif, and monospace. Select **Custom** to enter the name of a font installed on your device. Glyphs missing from that font use a sans-serif fallback. The selected font applies to content such as headings and paragraphs while reading mode is on. Turning reading mode off restores the site's font.
+### Reading font
+
+1. In the popup, use **Reading font** to select **Sans serif**, **Serif**, or **Monospace**.
+2. To use a specific font, choose **Custom** and enter its installed name, such as `Georgia`. The popup preview updates as you type. The extension falls back to a sans-serif font when the custom font or a glyph is unavailable.
+3. Turn on reading mode to apply the font to the page's headings and paragraphs. If reading mode is already on, the change takes effect immediately.
+
+Your selection is saved for the next time you turn on reading mode. To restore the page's original font, choose **Site default** while reading or press `Esc` to turn off reading mode.
+
+### Highlighting and dimming
+
 - **Highlight color** offers six presets (yellow, green, sky blue, pink, orange, and purple), a hue slider, and a hex color field (`#rrggbb`). Line Reader uses whichever text color, black or white, gives better contrast.
 - **Highlight padding** controls the space between the text and its highlight from 0 to 12 px. The default is 6 px on each side and 5 px above and below. Padding shrinks when lines or adjacent text leave too little room.
 - **Dim surroundings** softens the rest of the page, including text, images, and menus, by using the page background color. Select **Black** to darken the surroundings instead. Dimming is on at 60% by default and can be set from 20% to 90%. It pauses if you scroll the current sentence out of view.
@@ -62,7 +71,7 @@ Line Reader reads a page only in a tab where you turn it on. It uses `activeTab`
 
 ## Testing during development
 
-Load the extension and verify that `Alt+Shift+R`, `↑ / ↓`, and `Esc` work on a regular webpage. To test resuming, move to another sentence, reload the page, and turn reading mode back on. After changing the source code, reload the extension at `chrome://extensions` and refresh the page you are testing.
+Load the extension and verify that `Alt+Shift+R`, `↑ / ↓`, and `Esc` work on a regular webpage. To test resuming, move to another sentence, reload the page, and turn reading mode back on. To test the reading font, change it while reading and check the popup preview and page text. Press `Esc` to check that the original font returns, then turn reading mode back on to verify the saved choice. After changing the source code, reload the extension at `chrome://extensions` and refresh the page you are testing.
 
 To try sentence highlighting and navigation without installing the extension, start a local server from the project root.
 
