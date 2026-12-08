@@ -50,6 +50,8 @@ git clone git@github.com:jaeminkim87/chrome-line-reader.git
 
 ## 설정 (툴바 아이콘 클릭)
 
+![본문 글꼴, 하이라이트, 주변 흐리게, 이어 읽기 설정이 보이는 Line Reader 팝업](docs/assets/line-reader-options.png)
+
 ### 본문 글꼴
 
 1. 팝업의 **본문 글꼴**에서 **고딕체**, **명조체**, **고정폭** 중 하나를 선택합니다.

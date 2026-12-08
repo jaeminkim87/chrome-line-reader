@@ -52,6 +52,8 @@ git clone git@github.com:jaeminkim87/chrome-line-reader.git
 
 Open the toolbar popup to change these settings.
 
+![Line Reader settings popup with a custom reading font, highlight controls, dimming, and resume reading.](docs/assets/line-reader-options.png)
+
 ### Reading font
 
 1. In the popup, use **Reading font** to select **Sans serif**, **Serif**, or **Monospace**.

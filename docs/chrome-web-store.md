@@ -11,7 +11,7 @@ Line Reader를 Chrome 웹 스토어에 올리는 절차와, 대시보드에 그�
 | 외부 통신·원격 코드 | ✅ 없음 | `fetch`·외부 스크립트·`eval` 없음. 모든 코드가 패키지 안에 있음 |
 | 권한 | ✅ 최소 | `activeTab`, `scripting`, `storage`. 모든 사이트 접근(호스트) 권한이 없어 심사 부담이 적음 |
 | 128px 아이콘 | ✅ 반영 | 그림 96×96 + 사방 16px 투명 여백, 어두운 배경용 옅은 흰색 외곽 광 (`icons/icon128.png`) |
-| 스크린샷 (최소 1장) | ✅ 준비 | [문장 강조 화면 PNG](assets/line-reader-screenshot.png) (1280×800) |
+| 스크린샷 (최소 1장) | ✅ 2장 준비 | [문장 강조 화면 PNG](assets/line-reader-screenshot.png), [리더 옵션 화면 PNG](assets/line-reader-options.png) (각 1280×800) |
 | 개인정보처리방침 URL | ⬜ 필요 | [`privacy-policy.md`](privacy-policy.md)를 공개 주소에 게시 |
 | 작은 프로모션 타일 440×280 | ⬜ 권장 | 필수는 아니지만, 없으면 스토어 목록에서 타일이 있는 확장 뒤에 표시됨 |
 
